@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator - MANASA C G</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #fbfaf9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Top-right student header */
+    .student-badge {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      text-align: right;
+      color: #3a2d2b;
+      font-size: 13px;
+      line-height: 1.35;
+      letter-spacing: 0.4px;
+      user-select: text;
+    }
+
+    .student-badge .name {
+      font-weight: 700;
+    }
+
+    .student-badge .usn {
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 470px;
+      background-color: #e6d5d1;
+      border: 2px solid #cbb4af;
+      border-radius: 18px;
+      padding: 26px 26px 30px;
+      box-shadow: 0 18px 36px rgba(90, 62, 58, 0.14);
+    }
+
+    .calc-title {
+      font-size: 26px;
+      font-weight: 700;
+      font-style: italic;
+      color: #2f2625;
+      margin-bottom: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .display {
+      width: 100%;
+      height: 76px;
+      background-color: #f7f1f0;
+      border: 1.5px solid #d5c2be;
+      border-radius: 8px;
+      padding: 0 20px;
+      font-size: 38px;
+      font-weight: 400;
+      color: #2a2221;
+      text-align: right;
+      outline: none;
+      margin-bottom: 22px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    button {
+      height: 74px;
+      border: 1.5px solid #d8c6c2;
+      border-radius: 10px;
+      background-color: #f3e8e6;
+      color: #2f2625;
+      font-size: 24px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.06s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    button:hover {
+      background-color: #ebd9d6;
+    }
+
+    button:active {
+      transform: scale(0.97);
+      background-color: #e1cac6;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    .btn-equals {
+      grid-column: 5;
+      grid-row: 3 / span 2;
+      height: 100%;
+      background-color: #dec9c5;
+      border-color: #c8b0ab;
+      font-size: 28px;
+    }
+
+    .btn-equals:hover {
+      background-color: #d4bbb6;
+    }
+
+    @media (max-width: 520px) {
+      .calculator {
+        padding: 20px;
+      }
+      button {
+        height: 60px;
+        font-size: 20px;
+      }
+      .display {
+        height: 64px;
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="student-badge" aria-label="Student Information">
+    <div class="name">MANASA C G</div>
+    <div class="usn">1BI25CS410</div>
+  </header>
+
+  <main class="calculator">
+    <h1 class="calc-title">Calculator</h1>
+    <input type="text" id="display" class="display" value="115" readonly aria-label="Calculator display" />
+
+    <div class="keypad">
+      <!-- Row 1 -->
+      <button type="button" data-value="7">7</button>
+      <button type="button" data-value="8">8</button>
+      <button type="button" data-value="9">9</button>
+      <button type="button" data-operator="/">/</button>
+      <button type="button" id="ceBtn">CE</button>
+
+      <!-- Row 2 -->
+      <button type="button" data-value="4">4</button>
+      <button type="button" data-value="5">5</button>
+      <button type="button" data-value="6">6</button>
+      <button type="button" data-operator="*">*</button>
+      <button type="button" id="cBtn">C</button>
+
+      <!-- Row 3 -->
+      <button type="button" data-value="1">1</button>
+      <button type="button" data-value="2">2</button>
+      <button type="button" data-value="3">3</button>
+      <button type="button" data-operator="-">-</button>
+      <button type="button" id="equalsBtn" class="btn-equals">=</button>
+
+      <!-- Row 4 -->
+      <button type="button" data-value="0" class="btn-zero">0</button>
+      <button type="button" data-value=".">.</button>
+      <button type="button" data-operator="+">+</button>
+
+      <!-- Row 5 -->
+      <button type="button" id="percentBtn">%</button>
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+    const ceBtn = document.getElementById("ceBtn");
+    const cBtn = document.getElementById("cBtn");
+    const equalsBtn = document.getElementById("equalsBtn");
+    const percentBtn = document.getElementById("percentBtn");
+
+    let currentInput = "115";
+    let previousInput = null;
+    let operator = null;
+    let shouldResetDisplay = false;
+
+    function updateDisplay(val = currentInput) {
+      display.value = val;
+    }
+
+    function calculate(a, b, op) {
+      const num1 = parseFloat(a);
+      const num2 = parseFloat(b);
+      if (Number.isNaN(num1) || Number.isNaN(num2)) return "Error";
+
+      switch (op) {
+        case "+": return num1 + num2;
+        case "-": return num1 - num2;
+        case "*": return num1 * num2;
+        case "/": return num2 === 0 ? "Error" : num1 / num2;
+        default: return num2;
+      }
+    }
+
+    function formatResult(result) {
+      if (result === "Error" || !Number.isFinite(result)) return "Error";
+      return String(parseFloat(result.toPrecision(12)));
+    }
+
+    document.querySelectorAll("[data-value]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.value;
+
+        if (shouldResetDisplay) {
+          currentInput = val === "." ? "0." : val;
+          shouldResetDisplay = false;
+        } else {
+          if (val === "." && currentInput.includes(".")) return;
+          if (currentInput === "0" && val !== ".") {
+            currentInput = val;
+          } else {
+            currentInput += val;
+          }
+        }
+        updateDisplay();
+      });
+    });
+
+    document.querySelectorAll("[data-operator]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextOp = btn.dataset.operator;
+
+        if (previousInput !== null && operator !== null && !shouldResetDisplay) {
+          const computed = calculate(previousInput, currentInput, operator);
+          currentInput = formatResult(computed);
+          updateDisplay();
+        }
+
+        previousInput = currentInput;
+        operator = nextOp;
+        shouldResetDisplay = true;
+      });
+    });
+
+    equalsBtn.addEventListener("click", () => {
+      if (previousInput === null || operator === null) return;
+      const computed = calculate(previousInput, currentInput, operator);
+      currentInput = formatResult(computed);
+      updateDisplay();
+      previousInput = null;
+      operator = null;
+      shouldResetDisplay = true;
+    });
+
+    // CE: Clear current entry
+    ceBtn.addEventListener("click", () => {
+      currentInput = "0";
+      shouldResetDisplay = false;
+      updateDisplay();
+    });
+
+    // C: Clear all
+    cBtn.addEventListener("click", () => {
+      currentInput = "0";
+      previousInput = null;
+      operator = null;
+      shouldResetDisplay = false;
+      updateDisplay();
+    });
+
+    // %: Convert current entry to percentage (or % of previous value if chaining)
+    percentBtn.addEventListener("click", () => {
+      const num = parseFloat(currentInput);
+      if (Number.isNaN(num)) return;
+      if (previousInput !== null && (operator === "+" || operator === "-")) {
+        currentInput = formatResult((parseFloat(previousInput) * num) / 100);
+      } else {
+        currentInput = formatResult(num / 100);
+      }
+      updateDisplay();
+    });
+
+    // Optional keyboard support
+    window.addEventListener("keydown", (e) => {
+      if (e.key >= "0" && e.key <= "9") document.querySelector(`[data-value="${e.key}"]`)?.click();
+      else if (e.key === ".") document.querySelector('[data-value="."]')?.click();
+      else if (["+", "-", "*", "/"].includes(e.key)) document.querySelector(`[data-operator="${e.key}"]`)?.click();
+      else if (e.key === "Enter" || e.key === "=") equalsBtn.click();
+      else if (e.key === "Escape") cBtn.click();
+      else if (e.key === "Backspace") ceBtn.click();
+    });
+  </script>
+</body>
+</html>
